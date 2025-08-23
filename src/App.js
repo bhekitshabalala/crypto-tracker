@@ -1,33 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react"; 
 import axios from "axios";
 
 function App() {
   const [coins, setCoins] = useState([]);
 
-  // Function to fetch crypto data
+  // fetch function
   const fetchData = () => {
     axios
-      .get("https://api.coingecko.com/api/v3/coins/markets", {
-        params: {
-          vs_currency: "usd",
-          order: "market_cap_desc",
-          per_page: 10,
-          page: 1,
-          sparkline: false,
-        },
+      .get(
+        "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false"
+      )
+      .then((res) => {
+        setCoins(res.data);
       })
-      .then((response) => {
-        setCoins(response.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
-      });
+      .catch((error) => console.log(error));
   };
 
   useEffect(() => {
-    fetchData(); // fetch immediately when app loads
+    fetchData(); // fetch on load
 
-    // ✅ Refresh prices every 60 seconds
+    // ✅ Refresh every 60 seconds
     const interval = setInterval(() => {
       fetchData();
       console.log("✅ Prices refreshed");
@@ -39,106 +31,121 @@ function App() {
   return (
     <div
       style={{
-        textAlign: "center",
-        marginTop: "30px",
-        background: "linear-gradient(135deg, #000000, #111111)",
-        minHeight: "100vh",
+        backgroundColor: "#0a0a0a",
         color: "#fff",
-        fontFamily: "Segoe UI, sans-serif",
+        minHeight: "100vh",
+        padding: "2rem",
+        fontFamily: "Arial, sans-serif",
       }}
     >
       <h1
         style={{
-          fontSize: "2.8rem",
-          marginBottom: "10px",
-          color: "#00e0c6",
-          textShadow: "0px 0px 10px rgba(0,255,200,0.7)",
+          textAlign: "center",
+          marginBottom: "1rem",
+          color: "#00ffc8",
+          textShadow: "0 0 10px #00ffc8",
         }}
       >
-        📊📉📈 Crypto Tracker
+        📊 Crypto Tracker
       </h1>
-      <p style={{ color: "#bbb", fontSize: "1.1rem", marginBottom: "25px" }}>
+      <p style={{ textAlign: "center", color: "#bbb", marginBottom: "2rem" }}>
         ✅ Prices refresh every 60 seconds
       </p>
 
-      <table
+      {/* ✅ Mobile responsive scroll wrapper */}
+      <div
         style={{
-          margin: "auto",
-          width: "90%",
-          borderCollapse: "collapse",
-          backgroundColor: "#111",
-          borderRadius: "12px",
-          overflow: "hidden",
-          boxShadow: "0 0 20px rgba(0, 255, 200, 0.25)",
+          overflowX: "auto",
+          margin: "0 auto",
+          width: "95%",
         }}
       >
-        <thead>
-          <tr style={{ backgroundColor: "#1e1e1e", fontSize: "1.2rem" }}>
-            <th style={{ padding: "15px", color: "#ffdd57" }}>Coin</th>
-            <th style={{ padding: "15px", color: "#48c774" }}>Price (USD)</th>
-            <th style={{ padding: "15px", color: "#f14668" }}>Change (24h)</th>
-            <th style={{ padding: "15px", color: "#3298dc" }}>Market Cap</th>
-            <th style={{ padding: "15px", color: "#b86bff" }}>24h Volume</th>
-          </tr>
-        </thead>
-        <tbody>
-          {coins.map((coin) => (
-            <tr
-              key={coin.id}
-              style={{
-                borderBottom: "1px solid #333",
-                fontSize: "1.05rem",
-                transition: "all 0.3s ease",
-              }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.backgroundColor = "#1a1a1a")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.backgroundColor = "transparent")
-              }
-            >
-              <td style={{ padding: "12px", textAlign: "left" }}>
-                <img
-                  src={coin.image}
-                  alt={coin.name}
-                  width="28"
-                  style={{
-                    verticalAlign: "middle",
-                    marginRight: "12px",
-                    borderRadius: "50%",
-                    boxShadow: "0 0 8px rgba(0,255,200,0.5)",
-                  }}
-                />
-                {coin.name}{" "}
-                <span style={{ color: "#888" }}>
-                  ({coin.symbol.toUpperCase()})
-                </span>
-              </td>
-              <td style={{ padding: "12px", fontWeight: "500" }}>
-                ${coin.current_price.toLocaleString()}
-              </td>
-              <td
+        <table
+          style={{
+            minWidth: "600px", // keeps structure, avoids squishing
+            borderCollapse: "collapse",
+            backgroundColor: "#111",
+            borderRadius: "12px",
+            overflow: "hidden",
+            boxShadow: "0 0 20px rgba(0, 255, 200, 0.25)",
+            width: "100%",
+          }}
+        >
+          <thead>
+            <tr style={{ backgroundColor: "#00ffc8", color: "#000" }}>
+              <th style={styles.th}>#</th>
+              <th style={styles.th}>Coin</th>
+              <th style={styles.th}>Price</th>
+              <th style={styles.th}>24h</th>
+              <th style={styles.th}>Market Cap</th>
+              <th style={styles.th}>24h Volume</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coins.map((coin, index) => (
+              <tr
+                key={coin.id}
                 style={{
-                  padding: "12px",
-                  fontWeight: "bold",
-                  color:
-                    coin.price_change_percentage_24h >= 0 ? "#22c55e" : "#ef4444",
+                  textAlign: "center",
+                  borderBottom: "1px solid #222",
                 }}
               >
-                {coin.price_change_percentage_24h.toFixed(2)}%
-              </td>
-              <td style={{ padding: "12px", color: "#3298dc" }}>
-                ${coin.market_cap.toLocaleString()}
-              </td>
-              <td style={{ padding: "12px", color: "#b86bff" }}>
-                ${coin.total_volume.toLocaleString()}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                <td style={styles.td}>{index + 1}</td>
+                <td
+                  style={{
+                    ...styles.td,
+                    textAlign: "left",
+                    paddingLeft: "1rem",
+                  }}
+                >
+                  <img
+                    src={coin.image}
+                    alt={coin.name}
+                    style={{
+                      width: "24px",
+                      verticalAlign: "middle",
+                      marginRight: "8px",
+                    }}
+                  />
+                  {coin.name} ({coin.symbol.toUpperCase()})
+                </td>
+                <td style={styles.td}>
+                  ${coin.current_price.toLocaleString()}
+                </td>
+                <td
+                  style={{
+                    ...styles.td,
+                    color:
+                      coin.price_change_percentage_24h > 0
+                        ? "limegreen"
+                        : "red",
+                  }}
+                >
+                  {coin.price_change_percentage_24h.toFixed(2)}%
+                </td>
+                <td style={styles.td}>
+                  ${coin.market_cap.toLocaleString()}
+                </td>
+                <td style={styles.td}>
+                  ${coin.total_volume.toLocaleString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
+
+const styles = {
+  th: {
+    padding: "12px 16px",
+    textAlign: "center",
+  },
+  td: {
+    padding: "12px 16px",
+  },
+};
 
 export default App;
